@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="th" class="h-full w-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Management Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .soft-grid {
+      background-image:
+        linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+      background-size: 34px 34px;
+    }
+
+    .glass-card {
+      box-shadow:
+        0 24px 70px rgba(15, 23, 42, 0.08),
+        0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      animation: reveal 0.7s ease forwards;
+    }
+
+    @keyframes reveal {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .focus-ring:focus-visible {
+      outline: 3px solid rgba(46, 204, 113, 0.45);
+      outline-offset: 3px;
+    }
+
+    .table-scroll::-webkit-scrollbar {
+      height: 10px;
+    }
+
+    .table-scroll::-webkit-scrollbar-track {
+      background: #eef2f7;
+      border-radius: 999px;
+    }
+
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #b8c2d2;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="h-full w-full">
+  <div id="appRoot" class="h-full w-full overflow-auto soft-grid bg-[#F6F8FB] text-[#10233F]">
+    <header class="w-full">
+      <div class="mx-auto w-full max-w-7xl px-5 py-6 sm:px-8 lg:px-10">
+        <div class="reveal flex flex-col gap-5 rounded-[2rem] border border-white bg-white/80 p-6 glass-card backdrop-blur md:flex-row md:items-center md:justify-between" style="animation-delay: 0.03s;">
+          <div>
+            <div class="mb-3 inline-flex items-center gap-2 rounded-full bg-[#E9F8EF] px-3 py-1.5 text-sm font-bold text-[#1F9D55]">
+              <span class="h-2 w-2 rounded-full bg-[#2ECC71]"></span> Work overview
+            </div>
+            <h1 id="dashboardTitle" class="text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">Task Management Dashboard</h1>
+            <p id="dashboardSubtitle" class="mt-3 max-w-2xl text-base font-medium text-slate-500">Track today's work clearly and efficiently.</p>
+          </div>
+          <div class="rounded-2xl bg-[#10233F] px-5 py-4 text-white">
+            <p class="text-sm font-semibold text-white/70">Today</p>
+            <p id="todayDateEn" class="mt-1 text-xl font-extrabold leading-tight">—</p>
+            <p id="todayDateTh" class="mt-1 text-sm font-semibold text-white/85 leading-tight">—</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-7xl px-5 pb-10 sm:px-8 lg:px-10">
+      <section aria-labelledby="metricsHeading" class="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <h2 id="metricsHeading" class="sr-only">Summary Metrics</h2>
+        <article class="reveal rounded-[1.75rem] border border-white bg-white p-6 glass-card" style="animation-delay: 0.12s;">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p id="totalTasksLabel" class="text-sm font-bold uppercase tracking-[0.18em] text-slate-400">Total Tasks</p>
+              <p class="mt-1 text-sm font-semibold text-slate-500">งานทั้งหมด</p>
+            </div>
+            <div class="rounded-2xl bg-[#EAF0F7] p-3 text-[#10233F]"><i data-lucide="clipboard-list" class="h-6 w-6"></i></div>
+          </div>
+          <p id="totalTasksCount" class="mt-7 text-5xl font-extrabold tracking-tight">0</p>
+        </article>
+        <article class="reveal rounded-[1.75rem] border border-white bg-white p-6 glass-card" style="animation-delay: 0.2s;">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p id="completedTasksLabel" class="text-sm font-bold uppercase tracking-[0.18em] text-slate-400">Completed Tasks</p>
+              <p class="mt-1 text-sm font-semibold text-slate-500">งานที่เสร็จ</p>
+            </div>
+            <div class="rounded-2xl bg-[#E9F8EF] p-3 text-[#1F9D55]"><i data-lucide="check-circle-2" class="h-6 w-6"></i></div>
+          </div>
+          <p id="completedTasksCount" class="mt-7 text-5xl font-extrabold tracking-tight text-[#1F9D55]">0</p>
+        </article>
+        <article class="reveal rounded-[1.75rem] border border-white bg-white p-6 glass-card" style="animation-delay: 0.28s;">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p id="pendingTasksLabel" class="text-sm font-bold uppercase tracking-[0.18em] text-slate-400">Pending Tasks</p>
+              <p class="mt-1 text-sm font-semibold text-slate-500">งานค้าง</p>
+            </div>
+            <div class="rounded-2xl bg-[#FFF5E7] p-3 text-[#C27803]"><i data-lucide="clock-3" class="h-6 w-6"></i></div>
+          </div>
+          <p id="pendingTasksCount" class="mt-7 text-5xl font-extrabold tracking-tight text-[#C27803]">0</p>
+        </article>
+      </section>
+
+      <div class="reveal mt-6 grid gap-6 lg:grid-cols-3" style="animation-delay: 0.36s;">
+        <section aria-labelledby="todayTasksTitle" class="lg:col-span-2 rounded-[2rem] border border-white bg-white glass-card overflow-hidden flex flex-col" style="height: 600px;">
+          <div class="flex-shrink-0 border-b border-slate-200 p-4 sm:p-6">
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h2 id="todayTasksTitle" class="text-2xl font-extrabold tracking-tight">Today's Tasks</h2>
+                <p class="mt-1 text-sm font-semibold text-slate-500">งานที่ต้องทำวันนี้</p>
+              </div>
+              <div id="inlineMessage" class="hidden rounded-full bg-[#E9F8EF] px-4 py-2 text-sm font-bold text-[#1F9D55]"></div>
+            </div>
+          </div>
+          <div class="table-scroll overflow-auto flex-1">
+            <table class="w-full border-separate border-spacing-y-3 px-4 sm:px-6">
+              <thead>
+                <tr class="text-left text-xs font-extrabold uppercase tracking-[0.16em] text-slate-400 sticky top-0 bg-white">
+                  <th scope="col" class="px-4 py-2">No.<br><span class="font-semibold normal-case tracking-normal">ลำดับ</span></th>
+                  <th scope="col" class="px-4 py-2">Task Name<br><span class="font-semibold normal-case tracking-normal">งาน</span></th>
+                  <th scope="col" class="px-4 py-2">Category<br><span class="font-semibold normal-case tracking-normal">ประเภทงาน</span></th>
+                  <th scope="col" class="px-4 py-2">Priority<br><span class="font-semibold normal-case tracking-normal">ความสำคัญ</span></th>
+                  <th scope="col" class="px-4 py-2">Deadline Date<br><span class="font-semibold normal-case tracking-normal">วันที่ Deadline</span></th>
+                  <th scope="col" class="px-4 py-2">Status<br><span class="font-semibold normal-case tracking-normal">สถานะ</span></th>
+                  <th scope="col" class="px-4 py-2"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="taskTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="formTitle" class="rounded-[2rem] border border-white bg-white glass-card overflow-hidden flex flex-col" style="height: 600px;">
+          <div class="flex-shrink-0 border-b border-slate-200 p-4 sm:p-6">
+            <div class="flex items-center gap-3">
+              <div>
+                <h2 id="formTitle" class="text-2xl font-extrabold tracking-tight">Add New Task</h2>
+                <p class="mt-1 text-xs font-semibold text-slate-500">เพิ่มงานใหม่</p>
+              </div>
+              <div class="rounded-2xl bg-[#EAF0F7] p-2.5 text-[#10233F]"><i data-lucide="plus" class="h-5 w-5"></i></div>
+            </div>
+          </div>
+          <div class="overflow-auto flex-1 px-4 sm:px-6 py-4">
+            <form id="taskForm" class="space-y-3 pb-4">
+              <div>
+                <label for="taskName" class="mb-1 block text-xs font-bold text-slate-600">1. Task Name / งาน</label>
+                <input id="taskName" name="taskName" type="text" required class="focus-ring w-full rounded-xl border border-slate-200 bg-[#F6F8FB] px-3 py-2 text-sm font-semibold text-[#10233F]" placeholder="Prepare update">
+              </div>
+              <div>
+                <label for="category" class="mb-1 block text-xs font-bold text-slate-600">2. Category / ประเภท</label>
+                <input id="category" name="category" type="text" required class="focus-ring w-full rounded-xl border border-slate-200 bg-[#F6F8FB] px-3 py-2 text-sm font-semibold text-[#10233F]" placeholder="Planning">
+              </div>
+              <div>
+                <label for="priority" class="mb-1 block text-xs font-bold text-slate-600">3. Priority / สำคัญ</label>
+                <select id="priority" name="priority" required class="focus-ring w-full rounded-xl border border-slate-200 bg-[#F6F8FB] px-3 py-2 text-sm font-semibold text-[#10233F]">
+                  <option value="High">High</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+              <div>
+                <label for="deadline" class="mb-1 block text-xs font-bold text-slate-600">4. Deadline / วันกำหนด</label>
+                <input id="deadline" name="deadline" type="date" required class="focus-ring w-full rounded-xl border border-slate-200 bg-[#F6F8FB] px-3 py-2 text-sm font-semibold text-[#10233F]">
+              </div>
+              <div>
+                <label for="daysRemaining" class="mb-1 block text-xs font-bold text-slate-600">5. Days Remaining / เหลือวัน</label>
+                <input id="daysRemaining" name="daysRemaining" type="number" min="0" class="focus-ring w-full rounded-xl border border-slate-200 bg-[#F6F8FB] px-3 py-2 text-sm font-semibold text-[#10233F]" placeholder="3">
+              </div>
+              <div>
+                <label for="actionDate" class="mb-1 block text-xs font-bold text-slate-600">6. Start Date / วันเริ่ม</label>
+                <input id="actionDate" name="actionDate" type="date" class="focus-ring w-full rounded-xl border border-slate-200 bg-[#F6F8FB] px-3 py-2 text-sm font-semibold text-[#10233F]">
+              </div>
+              <div>
+                <label for="status" class="mb-1 block text-xs font-bold text-slate-600">7. Status / สถานะ</label>
+                <select id="status" name="status" required class="focus-ring w-full rounded-xl border border-slate-200 bg-[#F6F8FB] px-3 py-2 text-sm font-semibold text-[#10233F]">
+                  <option value="To Do">To Do</option>
+                  <option value="In Progress" selected>In Progress</option>
+                  <option value="Done">Done</option>
+                </select>
+              </div>
+              <div>
+                <label for="statusPercent" class="mb-1 block text-xs font-bold text-slate-600">8. Progress % / ความสำเร็จ</label>
+                <input id="statusPercent" name="statusPercent" type="number" min="0" max="100" class="focus-ring w-full rounded-xl border border-slate-200 bg-[#F6F8FB] px-3 py-2 text-sm font-semibold text-[#10233F]" placeholder="50">
+              </div>
+              <button id="saveButton" type="submit" class="focus-ring mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#10233F] px-4 py-3 text-sm font-extrabold text-white shadow-lg shadow-slate-900/15 transition hover:-translate-y-0.5 hover:bg-[#17365F] active:translate-y-0">
+                <i data-lucide="save" class="h-4 w-4"></i>
+                <span id="saveButtonText">Save Task</span>
+              </button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "todo-dashboard-tasks";
+
+    const defaultTasks = [
+      {
+        no: 1,
+        name: "Review weekly roadmap",
+        category: "Strategy",
+        priority: "High",
+        deadline: "2026-05-22",
+        daysRemaining: 0,
+        actionDate: "2026-05-22",
+        status: "In Progress",
+        percent: 65
+      },
+      {
+        no: 2,
+        name: "Finalize client report",
+        category: "Reporting",
+        priority: "Medium",
+        deadline: "2026-05-23",
+        daysRemaining: 1,
+        actionDate: "2026-05-22",
+        status: "To Do",
+        percent: 20
+      },
+      {
+        no: 3,
+        name: "Update task dashboard",
+        category: "Operations",
+        priority: "Low",
+        deadline: "2026-05-22",
+        daysRemaining: 0,
+        actionDate: "2026-05-22",
+        status: "Done",
+        percent: 100
+      }
+    ];
+
+    let tasks = loadTasks();
+
+    const elements = {
+      taskTableBody: document.getElementById("taskTableBody"),
+      totalTasksCount: document.getElementById("totalTasksCount"),
+      completedTasksCount: document.getElementById("completedTasksCount"),
+      pendingTasksCount: document.getElementById("pendingTasksCount"),
+      inlineMessage: document.getElementById("inlineMessage")
+    };
+
+    function loadTasks() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (_) {}
+      return defaultTasks.map((t) => ({ ...t }));
+    }
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    function formatDisplayDate(dateString) {
+      if (!dateString) return "—";
+      const date = new Date(dateString + "T00:00:00");
+      return date.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    function getPriorityClasses(priority) {
+      if (priority === "High") return "bg-red-50 text-red-700 ring-red-100";
+      if (priority === "Medium") return "bg-amber-50 text-amber-700 ring-amber-100";
+      return "bg-[#E9F8EF] text-[#1F9D55] ring-green-100";
+    }
+
+    function getStatusClasses(status) {
+      if (status === "Done") return "bg-[#E9F8EF] text-[#1F9D55]";
+      if (status === "In Progress") return "bg-blue-50 text-blue-700";
+      return "bg-slate-100 text-slate-600";
+    }
+
+    function deleteTask(no) {
+      tasks = tasks.filter((t) => t.no !== no);
+      saveTasks();
+      renderTasks();
+      showMessage("ลบงานแล้ว");
+      refreshIcons();
+    }
+
+    function renderTasks() {
+      elements.taskTableBody.innerHTML = "";
+
+      tasks
+        .slice()
+        .sort((a, b) => Number(a.no) - Number(b.no))
+        .forEach((task) => {
+          const row = document.createElement("tr");
+          row.className = "rounded-2xl bg-[#F6F8FB] text-sm font-semibold text-[#10233F]";
+
+          row.innerHTML = `
+            <td class="rounded-l-2xl px-4 py-4 font-extrabold">${task.no}</td>
+            <td class="px-4 py-4">
+              <div class="font-extrabold">${escapeHtml(task.name)}</div>
+              <div class="mt-1 text-xs font-bold text-slate-400">${task.percent || 0}% complete</div>
+            </td>
+            <td class="px-4 py-4 text-slate-600">${escapeHtml(task.category)}</td>
+            <td class="px-4 py-4">
+              <span class="inline-flex rounded-full px-3 py-1 text-xs font-extrabold ring-1 ${getPriorityClasses(task.priority)}">${escapeHtml(task.priority)}</span>
+            </td>
+            <td class="px-4 py-4 text-slate-600">${formatDisplayDate(task.deadline)}</td>
+            <td class="px-4 py-4">
+              <span class="inline-flex rounded-full px-3 py-1 text-xs font-extrabold ${getStatusClasses(task.status)}">${escapeHtml(task.status)}</span>
+            </td>
+            <td class="rounded-r-2xl px-4 py-4">
+              <button type="button" data-delete="${task.no}" class="focus-ring rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600" title="ลบงาน" aria-label="ลบงาน">
+                <i data-lucide="trash-2" class="h-4 w-4"></i>
+              </button>
+            </td>
+          `;
+
+          row.querySelector("[data-delete]").addEventListener("click", () => deleteTask(task.no));
+          elements.taskTableBody.appendChild(row);
+        });
+
+      updateMetrics();
+      refreshIcons();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function updateMetrics() {
+      const total = tasks.length;
+      const completed = tasks.filter((task) => task.status === "Done").length;
+      const pending = total - completed;
+
+      elements.totalTasksCount.textContent = total;
+      elements.completedTasksCount.textContent = completed;
+      elements.pendingTasksCount.textContent = pending;
+    }
+
+    function showMessage(message) {
+      elements.inlineMessage.textContent = message;
+      elements.inlineMessage.classList.remove("hidden");
+      window.setTimeout(() => {
+        elements.inlineMessage.classList.add("hidden");
+      }, 2400);
+    }
+
+    function setTodayDate() {
+      const today = new Date();
+      const thWeekdays = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์"];
+      const thMonths = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+
+      const enLine = today
+        .toLocaleDateString("en-GB", {
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        })
+        .replace(",", "");
+
+      const thLine = `${thWeekdays[today.getDay()]} ${today.getDate()} ${thMonths[today.getMonth()]} ${today.getFullYear() + 543}`;
+
+      document.getElementById("todayDateEn").textContent = enLine;
+      document.getElementById("todayDateTh").textContent = thLine;
+    }
+
+    function refreshIcons() {
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById("taskForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const form = event.currentTarget;
+      const formData = new FormData(form);
+      const nextNo = tasks.length > 0 ? Math.max(...tasks.map((t) => t.no)) + 1 : 1;
+
+      const newTask = {
+        no: nextNo,
+        name: String(formData.get("taskName")).trim(),
+        category: String(formData.get("category")).trim(),
+        priority: String(formData.get("priority")),
+        deadline: String(formData.get("deadline")),
+        daysRemaining: Number(formData.get("daysRemaining") || 0),
+        actionDate: String(formData.get("actionDate") || ""),
+        status: String(formData.get("status")),
+        percent: Number(formData.get("statusPercent") || 0)
+      };
+
+      tasks.push(newTask);
+      saveTasks();
+      renderTasks();
+      form.reset();
+      document.getElementById("priority").value = "Medium";
+      document.getElementById("status").value = "In Progress";
+      showMessage("เพิ่มงานสำเร็จ");
+    });
+
+    setTodayDate();
+    renderTasks();
+  </script>
+</body>
+</html>
